@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dzikir — Tasbih Digital</title>
+  <meta name="description" content="Penghitung dzikir (tasbih digital) yang bisa dipasang di layar utama dan dipakai offline.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1f1a" media="(prefers-color-scheme: dark)">
+
+  <!-- iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dzikir">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="preload" href="fonts/amiri-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="icon-btn" id="btnList" type="button" aria-label="Daftar dzikir" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      </button>
+      <div class="topbar-title">
+        <span class="brand">Dzikir</span>
+        <span class="position" id="position">1 dari 8</span>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="btnStats" type="button" aria-label="Statistik" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" type="button" aria-label="Pengaturan" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="dhikr" aria-live="polite">
+      <button class="nav-btn" id="btnPrev" type="button" aria-label="Dzikir sebelumnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="dhikr-text" id="dhikrText">
+        <p class="arab" id="arab" lang="ar" dir="rtl"></p>
+        <p class="latin" id="latin"></p>
+        <p class="arti" id="arti"></p>
+      </div>
+      <button class="nav-btn" id="btnNext" type="button" aria-label="Dzikir berikutnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </section>
+
+    <button class="tap" id="tap" type="button" aria-describedby="tapHint">
+      <span class="ring-wrap" id="ringWrap">
+        <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="118"/>
+          <circle class="ring-bar" id="ringBar" cx="130" cy="130" r="118"/>
+        </svg>
+        <span class="count-box">
+          <span class="count" id="count">0</span>
+          <span class="target" id="target">dari 33</span>
+          <span class="laps" id="laps" hidden></span>
+        </span>
+      </span>
+      <span class="tap-hint" id="tapHint">Ketuk di mana saja di area ini</span>
+    </button>
+
+    <footer class="controls">
+      <button class="ctrl-btn" id="btnUndo" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <span>Kurangi 1</span>
+      </button>
+      <button class="ctrl-btn" id="btnReset" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Ulang ke 0</span>
+      </button>
+    </footer>
+    <!-- Petunjuk instal iOS -->
+    <aside class="install-tip" id="installTip" hidden>
+      <div>
+        <strong>Pasang di iPhone</strong>
+        <p>Ketuk <span class="share-ico" aria-label="tombol Bagikan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>
+          <b>Bagikan</b>, lalu pilih <b>Tambah ke Layar Utama</b>.</p>
+      </div>
+      <button class="icon-btn small" id="btnTipClose" type="button" aria-label="Tutup petunjuk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </aside>
+  </div>
+
+
+  <!-- Daftar dzikir -->
+  <dialog class="sheet" id="dlgList" aria-labelledby="dlgListTitle">
+    <div class="sheet-head">
+      <h2 id="dlgListTitle">Pilih dzikir</h2>
+      <button class="text-btn" type="button" data-close>Selesai</button>
+    </div>
+    <ul class="dhikr-list" id="dhikrList"></ul>
+    <button class="primary-btn" id="btnAdd" type="button">+ Tambah dzikir sendiri</button>
+  </dialog>
+
+  <!-- Tambah / ubah dzikir -->
+  <dialog class="sheet" id="dlgEdit" aria-labelledby="dlgEditTitle">
+    <form id="editForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <button class="text-btn" type="button" data-close>Batal</button>
+        <h2 id="dlgEditTitle">Tambah dzikir</h2>
+        <button class="text-btn strong" type="submit" id="btnSave">Simpan</button>
+      </div>
+      <label class="field">
+        <span>Bacaan (latin) <em>wajib</em></span>
+        <input name="latin" id="fLatin" type="text" maxlength="160" autocomplete="off" required placeholder="mis. Hasbunallah wa ni'mal wakil">
+        <small class="err" id="errLatin" hidden>Isi bacaan dzikir terlebih dulu.</small>
+      </label>
+      <label class="field">
+        <span>Teks Arab <em>opsional</em></span>
+        <textarea name="arab" id="fArab" rows="2" dir="rtl" lang="ar" maxlength="400"></textarea>
+      </label>
+      <label class="field">
+        <span>Arti <em>opsional</em></span>
+        <textarea name="arti" id="fArti" rows="2" maxlength="300"></textarea>
+      </label>
+      <label class="field">
+        <span>Target hitungan</span>
+        <input name="target" id="fTarget" type="number" inputmode="numeric" min="0" max="100000" step="1" value="33">
+        <small class="hint">Isi 0 jika tanpa target.</small>
+      </label>
+      <div class="chips" id="targetChips">
+        <button type="button" class="chip" data-target="33">33</button>
+        <button type="button" class="chip" data-target="99">99</button>
+        <button type="button" class="chip" data-target="100">100</button>
+        <button type="button" class="chip" data-target="1000">1000</button>
+        <button type="button" class="chip" data-target="0">Tanpa target</button>
+      </div>
+      <button class="danger-btn" id="btnDelete" type="button" hidden>Hapus dzikir ini</button>
+    </form>
+  </dialog>
+
+  <!-- Statistik -->
+  <dialog class="sheet" id="dlgStats" aria-labelledby="dlgStatsTitle">
+    <div class="sheet-head">
+      <h2 id="dlgStatsTitle">Statistik</h2>
+      <button class="text-btn" type="button" data-close>Selesai</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-num" id="stToday">0</span><span class="stat-lbl">Hari ini</span></div>
+      <div class="stat"><span class="stat-num" id="st7">0</span><span class="stat-lbl">7 hari terakhir</span></div>
+      <div class="stat"><span class="stat-num" id="stAll">0</span><span class="stat-lbl">Sepanjang waktu</span></div>
+    </div>
+    <h3 class="sub">Hari ini per dzikir</h3>
+    <ul class="today-list" id="todayList"></ul>
+    <h3 class="sub">7 hari terakhir</h3>
+    <ul class="days-list" id="daysList"></ul>
+  </dialog>
+
+  <!-- Pengaturan -->
+  <dialog class="sheet" id="dlgSettings" aria-labelledby="dlgSettingsTitle">
+    <div class="sheet-head">
+      <h2 id="dlgSettingsTitle">Pengaturan</h2>
+      <button class="text-btn" type="button" data-close>Selesai</button>
+    </div>
+    <ul class="settings">
+      <li>
+        <label class="toggle-row">
+          <span><b>Getar</b><small>Getaran halus tiap ketukan, lebih kuat saat target tercapai.</small></span>
+          <input type="checkbox" class="tg" id="sHaptic">
+        </label>
+      </li>
+      <li>
+        <label class="toggle-row">
+          <span><b>Suara klik</b><small>Bunyi pelan tiap ketukan (ikut volume perangkat).</small></span>
+          <input type="checkbox" class="tg" id="sSound">
+        </label>
+      </li>
+      <li>
+        <label class="toggle-row">
+          <span><b>Lanjut otomatis</b><small>Saat target tercapai, pindah ke dzikir berikutnya dan mulai dari 0.</small></span>
+          <input type="checkbox" class="tg" id="sAutoNext">
+        </label>
+      </li>
+      <li>
+        <label class="toggle-row">
+          <span><b>Layar tetap menyala</b><small>Mencegah layar mati selama aplikasi terbuka.</small></span>
+          <input type="checkbox" class="tg" id="sWake">
+        </label>
+      </li>
+    </ul>
+    <div class="settings-actions">
+      <button class="ghost-btn" id="btnResetAllCounts" type="button">Ulang semua hitungan ke 0</button>
+      <button class="ghost-btn" id="btnRestore" type="button">Kembalikan daftar dzikir bawaan</button>
+      <button class="danger-btn" id="btnWipe" type="button">Hapus semua data &amp; statistik</button>
+    </div>
+    <p class="fineprint">Data tersimpan hanya di perangkat ini. Bacaan bawaan: wirid setelah shalat (HR. Muslim no. 597) dan dzikir umum lainnya.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
