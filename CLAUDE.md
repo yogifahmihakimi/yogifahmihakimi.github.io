@@ -1,0 +1,93 @@
+# CLAUDE.md — panduan cepat repository ini
+
+Baca file ini dulu; isinya cukup untuk mulai bekerja tanpa membaca seluruh repo.
+Perbarui file ini setiap kali struktur, fitur, atau format data berubah.
+
+## Gambaran umum
+
+- Repo ini adalah situs **GitHub Pages** milik `yogifahmihakimi` (`https://yogifahmihakimi.github.io/`).
+- Tidak ada build step, framework, package.json, atau test. Semua file statis disajikan apa adanya.
+- Bahasa UI dan komentar kode: **Bahasa Indonesia**.
+- Saat ini hanya ada satu aplikasi: **Dzikir** di `/dzikir/`.
+
+```
+README.md                  daftar aplikasi (singkat)
+CLAUDE.md                  file ini
+dzikir/
+  index.html   (~210 baris) markup: layar utama + 4 <dialog> (daftar, ubah, statistik, pengaturan)
+  app.js       (~550 baris) seluruh logika, satu IIFE, vanilla JS, tanpa dependency
+  app.css      (~440 baris) gaya; token warna di :root, mode gelap via prefers-color-scheme
+  sw.js        (~50 baris)  service worker untuk offline
+  manifest.webmanifest      manifest PWA (standalone, portrait)
+  icons/       icon.svg, icon-180.png (apple-touch), icon-192.png, icon-512.png (juga maskable)
+  fonts/       amiri-arabic-400.woff2 (subset Arab) + OFL-Amiri.txt (lisensi)
+```
+
+## Aplikasi Dzikir (`/dzikir/`)
+
+Tasbih digital berbentuk PWA, dirancang terutama untuk iPhone (dipasang lewat Safari:
+Bagikan → Tambah ke Layar Utama) dan berjalan offline.
+
+### Fitur
+- **Penghitung**: ketuk area lingkaran besar (`#tap`) untuk +1. Cincin SVG progres (`#ringBar`)
+  terisi per putaran target; setelah target tercapai hitungan tetap lanjut dan ditampilkan
+  "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
+- **Navigasi dzikir**: tombol ‹ › di kiri/kanan teks, atau dialog **Daftar** (ikon garis di kiri atas).
+- **Daftar bawaan** (array `DEFAULTS` di `app.js`), urutan wirid setelah shalat lalu dzikir umum:
+  Subhanallah 33, Alhamdulillah 33, Allahu akbar 33, tahlil penutup (La ilaha illallahu wahdahu…) 1,
+  Astaghfirullahal 'azhim 100, La ilaha illallah 100, Subhanallahi wa bihamdih 100,
+  shalawat 100, hauqalah 100. Tiap item: `{ id, latin, arab, arti, target }`.
+- **Dzikir sendiri**: tambah/ubah/hapus (latin wajib; arab, arti opsional; target 0 = tanpa target,
+  maks 100000; chip cepat 33/99/100/1000/tanpa target). ID custom = `'c' + Date.now().toString(36)`.
+  Item terakhir tidak bisa dihapus.
+- **Statistik**: hari ini, 7 hari terakhir, sepanjang waktu, rincian per dzikir hari ini, dan per hari.
+  Riwayat disimpan per tanggal lokal, dipangkas setelah 400 hari (`HISTORY_DAYS`).
+- **Pengaturan**: Getar (default on), Suara klik (off), Lanjut otomatis ke dzikir berikutnya saat
+  target pertama tercapai (off), Layar tetap menyala/Wake Lock (off). Plus: ulang semua hitungan,
+  kembalikan daftar bawaan (dzikir custom dipertahankan di akhir), hapus semua data.
+- **Keyboard (desktop)**: Spasi/Enter/↑ = +1, Backspace/↓ = −1, ←/→ = ganti dzikir.
+- **Petunjuk instal iOS**: banner `#installTip` muncul di iOS bila belum standalone dan belum ditutup.
+- Toast (`#toast`) untuk umpan balik singkat.
+
+### Penyimpanan data (`localStorage`, key `dzikir.v1`)
+```js
+{
+  v: 1,
+  list: [{ id, latin, arab, arti, target, count }],   // count = hitungan saat ini per dzikir
+  currentId: 'tasbih',
+  settings: { haptic: true, sound: false, autoNext: false, wake: false },
+  history: { 'YYYY-MM-DD': { total, by: { [dzikirId]: n } } },
+  allTime: 0,
+  tipDismissed: false
+}
+```
+- `load()` menggabungkan data tersimpan dengan `fresh()` sehingga field baru otomatis punya default.
+  Jika menambah field baru, tambahkan default di `fresh()`; untuk perubahan format yang tidak
+  kompatibel, naikkan `v` / ganti key dan tulis migrasi.
+- "Ulang ke 0" hanya mereset `count`, **tidak** menghapus statistik. "Kurangi 1" hanya mengurangi
+  statistik hari ini bila hitungan itu memang tercatat hari ini.
+- Tidak ada server/backend; data hanya di perangkat.
+
+### Detail teknis penting
+- **Getar di iOS**: Safari tidak punya `navigator.vibrate`, jadi `haptic()` meng-klik
+  `<input type="checkbox" switch>` tersembunyi untuk memicu Taptic Engine (Safari 17.4+).
+  Target tercapai = 3 klik beruntun. Di Android pakai `navigator.vibrate`.
+- **Suara**: Web Audio (oscillator sine), `navigator.audioSession.type = 'ambient'` agar ikut sakelar senyap iPhone.
+- **Wake Lock**: diminta ulang saat `visibilitychange`.
+- **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
+- **Font Arab**: Amiri (subset woff2, `unicode-range` Arab) dengan fallback Geeza Pro/Noto Naskh.
+- **Tema**: token CSS di `:root` (krem/hijau tua; mode gelap hijau gelap/emas). Mendukung safe-area
+  (`env(safe-area-inset-*)`), `max-height: 640px`, dan `prefers-reduced-motion`.
+- Elemen DOM diambil sekali ke objek `el` di awal `app.js`; render dibagi `renderText()` dan `renderCount()`.
+
+### Service worker (`sw.js`) — WAJIB diingat
+- Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
+- Cache bernama `VERSION` (saat ini `'dzikir-v1'`); cache lama dihapus saat activate.
+- **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
+  dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
+
+## Cara kerja di repo ini
+- Uji lokal: `cd /path/ke/repo && python3 -m http.server 8000` lalu buka `http://localhost:8000/dzikir/`
+  (service worker butuh http/https, bukan `file://`).
+- Aplikasi baru sebaiknya dibuat di folder sendiri (`/<nama>/`) dan dicatat di `README.md` serta di file ini.
+- Riwayat: aplikasi Dzikir ditambahkan lewat PR #1 (branch `claude/stoic-dirac-iplyyq`).
