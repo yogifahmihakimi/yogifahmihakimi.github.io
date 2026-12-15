@@ -143,6 +143,27 @@ svg { display: block; }
 .arti:empty, .arab:empty { display: none; }
 
 /* ---------- Area ketuk ---------- */
+.tap-area { position: relative; display: grid; min-height: 0; }
+/* Lapisan ketuk iOS: menutupi tombol, transparen; ketukannya memicu getar dari <input switch>. */
+.tap-haptic {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Switch asli harus terpasang dan tidak terpotong (bukan display:none) agar Taptic Engine bergetar. */
+.haptic-switch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
 .tap {
   position: relative;
   display: flex;

@@ -58,20 +58,26 @@
       </button>
     </section>
 
-    <button class="tap" id="tap" type="button" aria-describedby="tapHint">
-      <span class="ring-wrap" id="ringWrap">
-        <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
-          <circle class="ring-track" cx="130" cy="130" r="118"/>
-          <circle class="ring-bar" id="ringBar" cx="130" cy="130" r="118"/>
-        </svg>
-        <span class="count-box">
-          <span class="count" id="count">0</span>
-          <span class="target" id="target">dari 33</span>
-          <span class="laps" id="laps" hidden></span>
+    <div class="tap-area">
+      <button class="tap" id="tap" type="button" aria-describedby="tapHint">
+        <span class="ring-wrap" id="ringWrap">
+          <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="118"/>
+            <circle class="ring-bar" id="ringBar" cx="130" cy="130" r="118"/>
+          </svg>
+          <span class="count-box">
+            <span class="count" id="count">0</span>
+            <span class="target" id="target">dari 33</span>
+            <span class="laps" id="laps" hidden></span>
+          </span>
         </span>
-      </span>
-      <span class="tap-hint" id="tapHint">Ketuk di mana saja di area ini</span>
-    </button>
+        <span class="tap-hint" id="tapHint">Ketuk di mana saja di area ini</span>
+      </button>
+      <!-- iOS: lapisan <label> transparen di atas area ketuk. Ketukan langsung pada label yang
+           terhubung ke <input switch> memicu getaran Taptic Engine (iOS 26.5+ tidak lagi
+           bergetar untuk klik lewat JavaScript). -->
+      <label class="tap-haptic" id="tapHaptic" for="hapticSwitch" aria-hidden="true" hidden></label>
+    </div>
 
     <footer class="controls">
       <button class="ctrl-btn" id="btnUndo" type="button">
@@ -201,6 +207,8 @@
     </div>
     <p class="fineprint">Data tersimpan hanya di perangkat ini. Bacaan bawaan: wirid setelah shalat (HR. Muslim no. 597) dan dzikir umum lainnya.</p>
   </dialog>
+
+  <input type="checkbox" switch id="hapticSwitch" class="haptic-switch" tabindex="-1" aria-hidden="true">
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

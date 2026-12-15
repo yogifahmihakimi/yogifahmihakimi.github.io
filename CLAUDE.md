@@ -69,9 +69,13 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 - Tidak ada server/backend; data hanya di perangkat.
 
 ### Detail teknis penting
-- **Getar di iOS**: Safari tidak punya `navigator.vibrate`, jadi `haptic()` meng-klik
-  `<input type="checkbox" switch>` tersembunyi untuk memicu Taptic Engine (Safari 17.4+).
-  Target tercapai = 3 klik beruntun. Di Android pakai `navigator.vibrate`.
+- **Getar di iOS**: Safari tidak punya `navigator.vibrate`; getar didapat dari `<input type="checkbox" switch id="hapticSwitch">`.
+  Sejak **iOS 26.5**, klik lewat JS (`label.click()`) tidak lagi bergetar; hanya ketukan jari langsung
+  pada switch atau `<label for>`-nya. Karena itu di iOS area ketuk ditutup `<label id="tapHaptic">`
+  transparen (di dalam `.tap-area`), dan **hitungan ditambah dari klik label itu** (`increment(true)`).
+  Lapisan hanya tampil bila iOS dan Getar menyala (`syncHapticLayer()`); switch harus terpasang,
+  tidak `display:none` (CSS `.haptic-switch`). Denyut ekstra saat target tercapai (`hapticPulse.click()`)
+  hanya terasa di iOS < 26.5. Di Android pakai `navigator.vibrate`. Jangan ganti kembali ke `label.click()`.
 - **Suara**: Web Audio (oscillator sine), `navigator.audioSession.type = 'ambient'` agar ikut sakelar senyap iPhone.
 - **Wake Lock**: diminta ulang saat `visibilitychange`.
 - **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
@@ -82,7 +86,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v1'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v2'`); cache lama dihapus saat activate.
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 

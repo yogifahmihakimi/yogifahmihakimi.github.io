@@ -72,7 +72,7 @@
   const el = {
     position: $('position'), arab: $('arab'), latin: $('latin'), arti: $('arti'), text: $('dhikrText'),
     prev: $('btnPrev'), next: $('btnNext'),
-    tap: $('tap'), ringWrap: $('ringWrap'), ringBar: $('ringBar'), count: $('count'), target: $('target'), laps: $('laps'),
+    tap: $('tap'), tapHaptic: $('tapHaptic'), ringWrap: $('ringWrap'), ringBar: $('ringBar'), count: $('count'), target: $('target'), laps: $('laps'),
     undo: $('btnUndo'), reset: $('btnReset'),
     tip: $('installTip'), tipClose: $('btnTipClose'),
     dlgList: $('dlgList'), list: $('dhikrList'), add: $('btnAdd'),
@@ -142,32 +142,39 @@
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const canVibrate = typeof navigator.vibrate === 'function';
 
-  // Safari iOS tidak mendukung navigator.vibrate. Mengubah <input type="checkbox" switch>
-  // memicu getaran Taptic Engine (Safari 17.4+), jadi dipakai sebagai pengganti.
-  const hapticLabel = (() => {
-    const label = document.createElement('label');
-    label.setAttribute('aria-hidden', 'true');
-    label.style.display = 'none';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('switch', '');
-    input.tabIndex = -1;
-    label.appendChild(input);
-    document.body.appendChild(label);
-    return label;
-  })();
+  // Safari iOS tidak mendukung navigator.vibrate. Getar didapat dari <input type="checkbox" switch>
+  // (Safari 17.4+): mengubah switch memicu Taptic Engine. Sejak iOS 26.5, klik lewat JavaScript
+  // (label.click()) tidak lagi bergetar; getar hanya muncul bila jari benar-benar mengetuk switch
+  // atau <label> miliknya. Karena itu di iOS area ketuk ditutup lapisan <label for="hapticSwitch">
+  // transparen (#tapHaptic), dan ketukan pada label itulah yang menambah hitungan.
+  const hapticSwitch = $('hapticSwitch');
+  const useSwitchHaptic = isIOS && !canVibrate;
 
-  function haptic(strong) {
+  // Label tersembunyi untuk denyut tambahan saat target tercapai. Hanya bergetar di iOS < 26.5;
+  // di versi baru diam tanpa efek samping.
+  const hapticPulse = document.createElement('label');
+  hapticPulse.htmlFor = 'hapticSwitch';
+  hapticPulse.setAttribute('aria-hidden', 'true');
+  hapticPulse.style.display = 'none';
+  document.body.appendChild(hapticPulse);
+
+  // fromTap = dipanggil dari ketukan pada #tapHaptic, yang sudah bergetar sendiri lewat switch.
+  function haptic(strong, fromTap) {
     if (!state.settings.haptic) return;
     if (canVibrate) {
       navigator.vibrate(strong ? [35, 70, 35, 70, 60] : 12);
-    } else if (isIOS) {
-      hapticLabel.click();
+    } else if (useSwitchHaptic) {
+      if (!fromTap) hapticPulse.click();
       if (strong) {
-        setTimeout(() => hapticLabel.click(), 130);
-        setTimeout(() => hapticLabel.click(), 260);
+        setTimeout(() => hapticPulse.click(), 130);
+        setTimeout(() => hapticPulse.click(), 260);
       }
     }
+  }
+
+  // Lapisan ketuk iOS hanya aktif jika Getar menyala; jika mati, ketukan langsung ke tombol (tanpa getar).
+  function syncHapticLayer() {
+    el.tapHaptic.hidden = !(useSwitchHaptic && state.settings.haptic);
   }
 
   let audioCtx;
@@ -198,12 +205,12 @@
   }
 
   /* ---------- Menghitung ---------- */
-  function increment() {
+  function increment(fromTap) {
     const d = current();
     d.count += 1;
     addHistory(d.id, 1);
     const hit = d.target > 0 && d.count % d.target === 0;
-    haptic(hit);
+    haptic(hit, fromTap === true);
     sound(hit);
 
     el.count.classList.remove('bump');
@@ -257,11 +264,17 @@
     render(true);
   }
 
-  el.tap.addEventListener('click', increment);
+  el.tap.addEventListener('click', () => increment(false));
   const press = on => () => el.tap.classList.toggle('pressed', on);
-  el.tap.addEventListener('pointerdown', press(true));
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.tap.addEventListener(ev, press(false));
-  el.tap.addEventListener('contextmenu', e => e.preventDefault());
+  for (const target of [el.tap, el.tapHaptic]) {
+    target.addEventListener('pointerdown', press(true));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, press(false));
+    target.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  // Ketukan pada label: browser ikut mengubah switch (=> getar). Hitungan ditambah di sini.
+  el.tapHaptic.addEventListener('click', () => increment(true));
+  // Jangan biarkan switch tersembunyi memegang fokus (Spasi akan mengubah switch, bukan menghitung).
+  hapticSwitch.addEventListener('change', () => hapticSwitch.blur());
 
   el.undo.addEventListener('click', undo);
   el.reset.addEventListener('click', resetCurrent);
@@ -494,7 +507,7 @@
   }
 
   $('btnSettings').addEventListener('click', () => { syncSettings(); openDialog(el.dlgSettings); });
-  el.sHaptic.addEventListener('change', () => { state.settings.haptic = el.sHaptic.checked; save(); haptic(false); });
+  el.sHaptic.addEventListener('change', () => { state.settings.haptic = el.sHaptic.checked; save(); syncHapticLayer(); haptic(false); });
   el.sSound.addEventListener('change', () => { state.settings.sound = el.sSound.checked; save(); sound(false); });
   el.sAutoNext.addEventListener('change', () => { state.settings.autoNext = el.sAutoNext.checked; save(); });
   el.sWake.addEventListener('change', () => { state.settings.wake = el.sWake.checked; save(); applyWake(); });
@@ -522,6 +535,7 @@
     const keepTip = state.tipDismissed;
     Object.assign(state, fresh(), { tipDismissed: keepTip });
     save();
+    syncHapticLayer();
     el.dlgSettings.close();
     render(true);
     applyWake();
@@ -543,6 +557,7 @@
   });
 
   /* ---------- Mulai ---------- */
+  syncHapticLayer();
   render(false);
   applyWake();
   window.addEventListener('pagehide', save);
