@@ -36,9 +36,10 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
   "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
 - **Navigasi dzikir**: tombol ‹ › di kiri/kanan teks, atau dialog **Daftar** (ikon garis di kiri atas).
 - **Daftar bawaan** (array `DEFAULTS` di `app.js`): Surah Al-Ikhlas 15, Astaghfirullahal 'azhim 1000.
-  Tiap item: `{ id, latin, arab, arti, target }`. Hanya berlaku untuk pemasangan baru, "Kembalikan daftar
-  bawaan", atau "Hapus semua data"; daftar yang sudah tersimpan di perangkat tidak diubah. Bila menghapus
-  item bawaan, pindahkan ID-nya ke `OLD_DEFAULT_IDS` agar tidak dianggap dzikir buatan sendiri.
+  Tiap item: `{ id, latin, arab, arti, target }`; atas permintaan pemilik, bawaan **hanya berisi judul**
+  (`arab` dan `arti` kosong). Bila menghapus item bawaan, pindahkan ID-nya ke `OLD_DEFAULT_IDS` agar tidak
+  dianggap dzikir buatan sendiri. Agar daftar yang sudah tersimpan di perangkat ikut berubah (sekali),
+  naikkan `LIST_REV`; `migrateList()` mempertahankan hitungan dan dzikir buatan sendiri.
 - **Dzikir sendiri**: tambah/ubah/hapus (latin wajib; arab, arti opsional; target 0 = tanpa target,
   maks 100000; chip cepat 33/99/100/1000/tanpa target). ID custom = `'c' + Date.now().toString(36)`.
   Item terakhir tidak bisa dihapus.
@@ -55,6 +56,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 ```js
 {
   v: 1,
+  listRev: 2,          // revisi daftar bawaan yang sudah diterapkan di perangkat (LIST_REV)
   list: [{ id, latin, arab, arti, target, count }],   // count = hitungan saat ini per dzikir
   currentId: 'al-ikhlas',
   settings: { haptic: true, sound: false, autoNext: false, wake: false },
@@ -91,7 +93,9 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v6'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v7'`); cache lama dihapus saat activate.
+- Instalasi mengambil aset dengan `cache: 'reload'` (melewati cache HTTP GitHub Pages), dan saat `activate`
+  halaman yang masih memakai versi lama dimuat ulang otomatis (`client.navigate`).
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 
