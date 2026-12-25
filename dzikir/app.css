@@ -8,8 +8,9 @@
 }
 
 /* ---------- Token ---------- */
+/* Sengaja satu tema (krem/coklat), juga saat perangkat dalam mode gelap. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f4efe4;
   --surface: #fffaf0;
   --surface-2: #ebe4d5;
@@ -20,6 +21,7 @@
   --gold: #b07f2c;
   --track: #e2dacb;
   --border: #d8cfbd;
+  --statusbar: #5c4630;
   --danger: #a3341f;
   --shadow: 0 10px 30px rgba(28, 43, 38, .12);
 
@@ -35,23 +37,6 @@
   --safe-r: env(safe-area-inset-right, 0px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1f1a;
-    --surface: #163029;
-    --surface-2: #1d3b33;
-    --text: #ece6d8;
-    --muted: #a7b3ad;
-    --accent: #d9b866;
-    --accent-ink: #13251f;
-    --gold: #e7c878;
-    --track: #1f3c34;
-    --border: #2a4a41;
-    --danger: #f08a74;
-    --shadow: 0 10px 30px rgba(0, 0, 0, .45);
-  }
-}
-
 /* ---------- Dasar ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
@@ -65,6 +50,14 @@ html, body {
   overscroll-behavior: none;
 }
 body { overflow: hidden; }
+/* Status bar iOS (black-translucent) selalu bertulisan putih: beri latar coklat agar jam dan baterai terbaca. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-t);
+  background: var(--statusbar);
+}
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { display: block; }

@@ -16,7 +16,7 @@ CLAUDE.md                  file ini
 dzikir/
   index.html   (~210 baris) markup: layar utama + 4 <dialog> (daftar, ubah, statistik, pengaturan)
   app.js       (~550 baris) seluruh logika, satu IIFE, vanilla JS, tanpa dependency
-  app.css      (~440 baris) gaya; token warna di :root, mode gelap via prefers-color-scheme
+  app.css      (~440 baris) gaya; token warna di :root, satu tema krem/coklat
   sw.js        (~50 baris)  service worker untuk offline
   manifest.webmanifest      manifest PWA (standalone, portrait)
   icons/       icon.svg, icon-180.png (apple-touch), icon-192.png, icon-512.png (juga maskable)
@@ -87,13 +87,15 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 - **Wake Lock**: diminta ulang saat `visibilitychange`.
 - **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
 - **Font Arab**: Amiri (subset woff2, `unicode-range` Arab) dengan fallback Geeza Pro/Noto Naskh.
-- **Tema**: token CSS di `:root` (krem/hijau tua; mode gelap hijau gelap/emas). Mendukung safe-area
+- **Tema**: token CSS di `:root`, satu tema krem/coklat muda dengan aksen hijau tua. Atas permintaan pemilik
+  **tidak ada mode gelap**; tampilan sama walau iPhone dalam mode gelap. `body::before` memberi latar coklat di
+  belakang status bar iOS karena tulisannya selalu putih (`black-translucent`). Mendukung safe-area
   (`env(safe-area-inset-*)`), `max-height: 640px`, dan `prefers-reduced-motion`.
 - Elemen DOM diambil sekali ke objek `el` di awal `app.js`; render dibagi `renderText()` dan `renderCount()`.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v7'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v8'`); cache lama dihapus saat activate.
 - Instalasi mengambil aset dengan `cache: 'reload'` (melewati cache HTTP GitHub Pages), dan saat `activate`
   halaman yang masih memakai versi lama dimuat ulang otomatis (`client.navigate`).
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
