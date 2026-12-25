@@ -143,13 +143,31 @@ svg { display: block; }
 .arti:empty, .arab:empty { display: none; }
 
 /* ---------- Area ketuk ---------- */
-.tap-area { position: relative; display: grid; min-height: 0; }
-/* Lapisan ketuk iOS: menutupi tombol, transparen; ketukannya memicu getar dari <input switch>. */
+.tap-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  min-height: 0;
+  touch-action: manipulation;
+  container-type: size;
+}
+/* Hanya lingkaran yang bisa diketuk: sudut di luar border-radius tidak menerima ketukan. */
+.tap-circle {
+  position: relative;
+  flex: none;
+  width: min(84vw, 46dvh, 320px);
+  width: min(92cqw, calc(100cqh - 44px), 320px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+/* Lapisan ketuk iOS: menutupi lingkaran, transparen; ketukannya memicu getar dari <input switch>. */
 .tap-haptic {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: var(--r-lg);
+  border-radius: 50%;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -165,27 +183,21 @@ svg { display: block; }
   z-index: -1;
 }
 .tap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s4);
+  display: block;
   width: 100%;
-  min-height: 0;
+  height: 100%;
+  padding: 0;
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: 50%;
   background: transparent;
   touch-action: manipulation;
-  outline-offset: -3px;
-  container-type: size;
 }
 .ring-wrap {
   position: relative;
-  flex: none;
-  width: min(84vw, 46dvh, 320px);
-  width: min(92cqw, calc(100cqh - 44px), 320px);
-  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* kotak persegi ini tidak boleh menangkap ketukan di luar lingkaran */
   container-type: inline-size;
   transition: transform .09s ease-out;
 }
@@ -449,7 +461,7 @@ svg { display: block; }
 @media (max-height: 640px) {
   .dhikr-text { min-height: 104px; }
   .arab { font-size: 1.75rem; line-height: 1.6; }
-  .tap { gap: var(--s2); }
+  .tap-area { gap: var(--s2); }
 }
 
 @media (prefers-reduced-motion: reduce) {

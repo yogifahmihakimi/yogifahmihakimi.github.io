@@ -145,7 +145,7 @@
   // Safari iOS tidak mendukung navigator.vibrate. Getar didapat dari <input type="checkbox" switch>
   // (Safari 17.4+): mengubah switch memicu Taptic Engine. Sejak iOS 26.5, klik lewat JavaScript
   // (label.click()) tidak lagi bergetar; getar hanya muncul bila jari benar-benar mengetuk switch
-  // atau <label> miliknya. Karena itu di iOS area ketuk ditutup lapisan <label for="hapticSwitch">
+  // atau <label> miliknya. Karena itu di iOS lingkaran ditutup lapisan <label for="hapticSwitch">
   // transparen (#tapHaptic), dan ketukan pada label itulah yang menambah hitungan.
   const hapticSwitch = $('hapticSwitch');
   const useSwitchHaptic = isIOS && !canVibrate;

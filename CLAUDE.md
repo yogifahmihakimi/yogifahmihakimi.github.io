@@ -31,7 +31,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 ### Fitur
 - **Susunan layar utama** (atas ke bawah): bar judul, lingkaran penghitung, teks dzikir dengan ‹ ›,
   tombol Kurangi 1 / Ulang ke 0, lalu banner instal iOS (bila tampil).
-- **Penghitung**: ketuk area lingkaran besar (`#tap`) untuk +1. Cincin SVG progres (`#ringBar`)
+- **Penghitung**: ketuk lingkaran besar (`#tap`) untuk +1; ketukan di luar lingkaran tidak dihitung. Cincin SVG progres (`#ringBar`)
   terisi per putaran target; setelah target tercapai hitungan tetap lanjut dan ditampilkan
   "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
 - **Navigasi dzikir**: tombol ‹ › di kiri/kanan teks, atau dialog **Daftar** (ikon garis di kiri atas).
@@ -73,8 +73,8 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 ### Detail teknis penting
 - **Getar di iOS**: Safari tidak punya `navigator.vibrate`; getar didapat dari `<input type="checkbox" switch id="hapticSwitch">`.
   Sejak **iOS 26.5**, klik lewat JS (`label.click()`) tidak lagi bergetar; hanya ketukan jari langsung
-  pada switch atau `<label for>`-nya. Karena itu di iOS area ketuk ditutup `<label id="tapHaptic">`
-  transparen (di dalam `.tap-area`), dan **hitungan ditambah dari klik label itu** (`increment(true)`).
+  pada switch atau `<label for>`-nya. Karena itu di iOS lingkaran ditutup `<label id="tapHaptic">`
+  transparen (di dalam `.tap-circle`), dan **hitungan ditambah dari klik label itu** (`increment(true)`).
   Lapisan hanya tampil bila iOS dan Getar menyala (`syncHapticLayer()`); switch harus terpasang,
   tidak `display:none` (CSS `.haptic-switch`). Denyut ekstra saat target tercapai (`hapticPulse.click()`)
   hanya terasa di iOS < 26.5. Di Android pakai `navigator.vibrate`. Jangan ganti kembali ke `label.click()`.
@@ -88,7 +88,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v3'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v4'`); cache lama dihapus saat activate.
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 
