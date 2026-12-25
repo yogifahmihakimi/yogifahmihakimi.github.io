@@ -16,7 +16,7 @@ CLAUDE.md                  file ini
 dzikir/
   index.html   (~210 baris) markup: layar utama + 4 <dialog> (daftar, ubah, statistik, pengaturan)
   app.js       (~550 baris) seluruh logika, satu IIFE, vanilla JS, tanpa dependency
-  app.css      (~440 baris) gaya; token warna di :root, mode gelap via prefers-color-scheme
+  app.css      (~440 baris) gaya; token warna di :root, satu tema krem/coklat
   sw.js        (~50 baris)  service worker untuk offline
   manifest.webmanifest      manifest PWA (standalone, portrait)
   icons/       icon.svg, icon-180.png (apple-touch), icon-192.png, icon-512.png (juga maskable)
@@ -36,9 +36,10 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
   "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
 - **Navigasi dzikir**: tombol ‹ › di kiri/kanan teks, atau dialog **Daftar** (ikon garis di kiri atas).
 - **Daftar bawaan** (array `DEFAULTS` di `app.js`): Surah Al-Ikhlas 15, Astaghfirullahal 'azhim 1000.
-  Tiap item: `{ id, latin, arab, arti, target }`. Hanya berlaku untuk pemasangan baru, "Kembalikan daftar
-  bawaan", atau "Hapus semua data"; daftar yang sudah tersimpan di perangkat tidak diubah. Bila menghapus
-  item bawaan, pindahkan ID-nya ke `OLD_DEFAULT_IDS` agar tidak dianggap dzikir buatan sendiri.
+  Tiap item: `{ id, latin, arab, arti, target }`; atas permintaan pemilik, bawaan **hanya berisi judul**
+  (`arab` dan `arti` kosong). Bila menghapus item bawaan, pindahkan ID-nya ke `OLD_DEFAULT_IDS` agar tidak
+  dianggap dzikir buatan sendiri. Agar daftar yang sudah tersimpan di perangkat ikut berubah (sekali),
+  naikkan `LIST_REV`; `migrateList()` mempertahankan hitungan dan dzikir buatan sendiri.
 - **Dzikir sendiri**: tambah/ubah/hapus (latin wajib; arab, arti opsional; target 0 = tanpa target,
   maks 100000; chip cepat 33/99/100/1000/tanpa target). ID custom = `'c' + Date.now().toString(36)`.
   Item terakhir tidak bisa dihapus.
@@ -55,6 +56,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 ```js
 {
   v: 1,
+  listRev: 2,          // revisi daftar bawaan yang sudah diterapkan di perangkat (LIST_REV)
   list: [{ id, latin, arab, arti, target, count }],   // count = hitungan saat ini per dzikir
   currentId: 'al-ikhlas',
   settings: { haptic: true, sound: false, autoNext: false, wake: false },
@@ -85,13 +87,17 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 - **Wake Lock**: diminta ulang saat `visibilitychange`.
 - **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
 - **Font Arab**: Amiri (subset woff2, `unicode-range` Arab) dengan fallback Geeza Pro/Noto Naskh.
-- **Tema**: token CSS di `:root` (krem/hijau tua; mode gelap hijau gelap/emas). Mendukung safe-area
+- **Tema**: token CSS di `:root`, satu tema krem/coklat muda dengan aksen hijau tua. Atas permintaan pemilik
+  **tidak ada mode gelap**; tampilan sama walau iPhone dalam mode gelap. `body::before` memberi latar coklat di
+  belakang status bar iOS karena tulisannya selalu putih (`black-translucent`). Mendukung safe-area
   (`env(safe-area-inset-*)`), `max-height: 640px`, dan `prefers-reduced-motion`.
 - Elemen DOM diambil sekali ke objek `el` di awal `app.js`; render dibagi `renderText()` dan `renderCount()`.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v6'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v8'`); cache lama dihapus saat activate.
+- Instalasi mengambil aset dengan `cache: 'reload'` (melewati cache HTTP GitHub Pages), dan saat `activate`
+  halaman yang masih memakai versi lama dimuat ulang otomatis (`client.navigate`).
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 

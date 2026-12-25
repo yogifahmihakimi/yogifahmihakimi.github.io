@@ -4,24 +4,36 @@
   const KEY = 'dzikir.v1';
   const HISTORY_DAYS = 400;
 
+  // Sengaja hanya judul (tanpa teks Arab dan arti).
   const DEFAULTS = [
-    {
-      id: 'al-ikhlas',
-      latin: 'Surah Al-Ikhlas',
-      arab: 'قُلْ هُوَ اللّٰهُ أَحَدٌ ۝ اَللّٰهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُوْلَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
-      arti: 'Katakanlah, "Dialah Allah Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan. Dan tidak ada sesuatu pun yang setara dengan-Nya."',
-      target: 15
-    },
-    { id: 'istighfar', latin: "Astaghfirullahal 'azhim", arab: 'أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ', arti: 'Aku memohon ampun kepada Allah Yang Mahaagung', target: 1000 }
+    { id: 'al-ikhlas', latin: 'Surah Al-Ikhlas', arab: '', arti: '', target: 15 },
+    { id: 'istighfar', latin: "Astaghfirullahal 'azhim", arab: '', arti: '', target: 1000 }
   ];
 
   // ID bawaan versi lama. Masih bisa ada di data tersimpan; bukan dzikir buatan sendiri,
   // jadi ikut dibuang saat "Kembalikan daftar dzikir bawaan".
   const OLD_DEFAULT_IDS = ['tasbih', 'tahmid', 'takbir', 'tahlil-penutup', 'tahlil', 'tasbih-tahmid', 'shalawat', 'hauqalah'];
 
+  // Naikkan bila daftar yang sudah tersimpan di perangkat harus disesuaikan sekali dengan DEFAULTS baru.
+  const LIST_REV = 2;
+
+  // Buang bawaan lama dan pasang bawaan baru. Hitungan dan dzikir buatan sendiri dipertahankan;
+  // Al-Ikhlas buatan sendiri dipakai sebagai ganti bawaan supaya tidak dobel.
+  function migrateList(list) {
+    const custom = list.filter(d => !DEFAULTS.some(x => x.id === d.id) && !OLD_DEFAULT_IDS.includes(d.id));
+    const ownIkhlas = custom.find(d => /ikh?las/i.test(d.latin));
+    const base = DEFAULTS.map(d => {
+      if (d.id === 'al-ikhlas' && ownIkhlas) return ownIkhlas;
+      const saved = list.find(x => x.id === d.id);
+      return { ...d, count: saved ? saved.count || 0 : 0 };
+    });
+    return [...base, ...custom.filter(d => d !== ownIkhlas)];
+  }
+
   /* ---------- Penyimpanan ---------- */
   const fresh = () => ({
     v: 1,
+    listRev: LIST_REV,
     list: DEFAULTS.map(d => ({ ...d, count: 0 })),
     currentId: DEFAULTS[0].id,
     settings: { haptic: true, sound: false, autoNext: false, wake: false },
@@ -35,7 +47,13 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && Array.isArray(s.list) && s.list.length) {
         const base = fresh();
-        return { ...base, ...s, settings: { ...base.settings, ...s.settings }, history: s.history || {} };
+        const merged = { ...base, ...s, settings: { ...base.settings, ...s.settings }, history: s.history || {} };
+        if ((s.listRev || 0) < LIST_REV) {
+          merged.list = migrateList(s.list);
+          merged.listRev = LIST_REV;
+          if (!merged.list.some(d => d.id === merged.currentId)) merged.currentId = merged.list[0].id;
+        }
+        return merged;
       }
     } catch (_) { /* data rusak: mulai baru */ }
     return fresh();
