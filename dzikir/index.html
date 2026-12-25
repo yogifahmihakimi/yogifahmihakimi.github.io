@@ -44,20 +44,6 @@
       </div>
     </header>
 
-    <section class="dhikr" aria-live="polite">
-      <button class="nav-btn" id="btnPrev" type="button" aria-label="Dzikir sebelumnya">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <div class="dhikr-text" id="dhikrText">
-        <p class="arab" id="arab" lang="ar" dir="rtl"></p>
-        <p class="latin" id="latin"></p>
-        <p class="arti" id="arti"></p>
-      </div>
-      <button class="nav-btn" id="btnNext" type="button" aria-label="Dzikir berikutnya">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </section>
-
     <div class="tap-area">
       <button class="tap" id="tap" type="button" aria-describedby="tapHint">
         <span class="ring-wrap" id="ringWrap">
@@ -78,6 +64,20 @@
            bergetar untuk klik lewat JavaScript). -->
       <label class="tap-haptic" id="tapHaptic" for="hapticSwitch" aria-hidden="true" hidden></label>
     </div>
+
+    <section class="dhikr" aria-live="polite">
+      <button class="nav-btn" id="btnPrev" type="button" aria-label="Dzikir sebelumnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="dhikr-text" id="dhikrText">
+        <p class="arab" id="arab" lang="ar" dir="rtl"></p>
+        <p class="latin" id="latin"></p>
+        <p class="arti" id="arti"></p>
+      </div>
+      <button class="nav-btn" id="btnNext" type="button" aria-label="Dzikir berikutnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </section>
 
     <footer class="controls">
       <button class="ctrl-btn" id="btnUndo" type="button">
