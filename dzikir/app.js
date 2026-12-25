@@ -5,22 +5,19 @@
   const HISTORY_DAYS = 400;
 
   const DEFAULTS = [
-    { id: 'tasbih', latin: 'Subhanallah', arab: 'سُبْحَانَ اللّٰهِ', arti: 'Mahasuci Allah', target: 33 },
-    { id: 'tahmid', latin: 'Alhamdulillah', arab: 'اَلْحَمْدُ لِلّٰهِ', arti: 'Segala puji bagi Allah', target: 33 },
-    { id: 'takbir', latin: 'Allahu akbar', arab: 'اَللّٰهُ أَكْبَرُ', arti: 'Allah Mahabesar', target: 33 },
     {
-      id: 'tahlil-penutup',
-      latin: "La ilaha illallahu wahdahu la syarika lah, lahul mulku wa lahul hamdu wa huwa 'ala kulli syai'in qadir",
-      arab: 'لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ',
-      arti: 'Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu.',
-      target: 1
+      id: 'al-ikhlas',
+      latin: 'Surah Al-Ikhlas',
+      arab: 'قُلْ هُوَ اللّٰهُ أَحَدٌ ۝ اَللّٰهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُوْلَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
+      arti: 'Katakanlah, "Dialah Allah Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan. Dan tidak ada sesuatu pun yang setara dengan-Nya."',
+      target: 15
     },
-    { id: 'istighfar', latin: "Astaghfirullahal 'azhim", arab: 'أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ', arti: 'Aku memohon ampun kepada Allah Yang Mahaagung', target: 100 },
-    { id: 'tahlil', latin: 'La ilaha illallah', arab: 'لَا إِلٰهَ إِلَّا اللّٰهُ', arti: 'Tidak ada tuhan selain Allah', target: 100 },
-    { id: 'tasbih-tahmid', latin: 'Subhanallahi wa bihamdih', arab: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ', arti: 'Mahasuci Allah dan dengan memuji-Nya', target: 100 },
-    { id: 'shalawat', latin: "Allahumma shalli 'ala Muhammad", arab: 'اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ', arti: 'Ya Allah, limpahkanlah shalawat kepada Muhammad', target: 100 },
-    { id: 'hauqalah', latin: 'La hawla wa la quwwata illa billah', arab: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ', arti: 'Tidak ada daya dan kekuatan kecuali dengan pertolongan Allah', target: 100 }
+    { id: 'istighfar', latin: "Astaghfirullahal 'azhim", arab: 'أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ', arti: 'Aku memohon ampun kepada Allah Yang Mahaagung', target: 1000 }
   ];
+
+  // ID bawaan versi lama. Masih bisa ada di data tersimpan; bukan dzikir buatan sendiri,
+  // jadi ikut dibuang saat "Kembalikan daftar dzikir bawaan".
+  const OLD_DEFAULT_IDS = ['tasbih', 'tahmid', 'takbir', 'tahlil-penutup', 'tahlil', 'tasbih-tahmid', 'shalawat', 'hauqalah'];
 
   /* ---------- Penyimpanan ---------- */
   const fresh = () => ({
@@ -522,7 +519,7 @@
 
   el.restore.addEventListener('click', () => {
     if (!confirm('Kembalikan daftar dzikir bawaan? Dzikir buatan sendiri tetap disimpan di akhir daftar, hitungan dzikir bawaan kembali ke 0.')) return;
-    const custom = state.list.filter(d => !DEFAULTS.some(x => x.id === d.id));
+    const custom = state.list.filter(d => !DEFAULTS.some(x => x.id === d.id) && !OLD_DEFAULT_IDS.includes(d.id));
     state.list = [...DEFAULTS.map(d => ({ ...d, count: 0 })), ...custom];
     state.currentId = state.list[0].id;
     save();

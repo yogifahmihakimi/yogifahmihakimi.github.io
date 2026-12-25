@@ -35,10 +35,10 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
   terisi per putaran target; setelah target tercapai hitungan tetap lanjut dan ditampilkan
   "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
 - **Navigasi dzikir**: tombol ‹ › di kiri/kanan teks, atau dialog **Daftar** (ikon garis di kiri atas).
-- **Daftar bawaan** (array `DEFAULTS` di `app.js`), urutan wirid setelah shalat lalu dzikir umum:
-  Subhanallah 33, Alhamdulillah 33, Allahu akbar 33, tahlil penutup (La ilaha illallahu wahdahu…) 1,
-  Astaghfirullahal 'azhim 100, La ilaha illallah 100, Subhanallahi wa bihamdih 100,
-  shalawat 100, hauqalah 100. Tiap item: `{ id, latin, arab, arti, target }`.
+- **Daftar bawaan** (array `DEFAULTS` di `app.js`): Surah Al-Ikhlas 15, Astaghfirullahal 'azhim 1000.
+  Tiap item: `{ id, latin, arab, arti, target }`. Hanya berlaku untuk pemasangan baru, "Kembalikan daftar
+  bawaan", atau "Hapus semua data"; daftar yang sudah tersimpan di perangkat tidak diubah. Bila menghapus
+  item bawaan, pindahkan ID-nya ke `OLD_DEFAULT_IDS` agar tidak dianggap dzikir buatan sendiri.
 - **Dzikir sendiri**: tambah/ubah/hapus (latin wajib; arab, arti opsional; target 0 = tanpa target,
   maks 100000; chip cepat 33/99/100/1000/tanpa target). ID custom = `'c' + Date.now().toString(36)`.
   Item terakhir tidak bisa dihapus.
@@ -56,7 +56,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 {
   v: 1,
   list: [{ id, latin, arab, arti, target, count }],   // count = hitungan saat ini per dzikir
-  currentId: 'tasbih',
+  currentId: 'al-ikhlas',
   settings: { haptic: true, sound: false, autoNext: false, wake: false },
   history: { 'YYYY-MM-DD': { total, by: { [dzikirId]: n } } },
   allTime: 0,
@@ -88,7 +88,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v4'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v5'`); cache lama dihapus saat activate.
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 
