@@ -1,5 +1,5 @@
 // Naikkan VERSION setiap kali file aplikasi diubah agar perangkat mengambil versi baru.
-const VERSION = 'dzikir-v8';
+const VERSION = 'dzikir-v9';
 const ASSETS = [
   './',
   './index.html',

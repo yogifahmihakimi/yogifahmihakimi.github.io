@@ -88,14 +88,17 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 - **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
 - **Font Arab**: Amiri (subset woff2, `unicode-range` Arab) dengan fallback Geeza Pro/Noto Naskh.
 - **Tema**: token CSS di `:root`, satu tema krem/coklat muda dengan aksen hijau tua. Atas permintaan pemilik
-  **tidak ada mode gelap**; tampilan sama walau iPhone dalam mode gelap. `body::before` memberi latar coklat di
-  belakang status bar iOS karena tulisannya selalu putih (`black-translucent`). Mendukung safe-area
+  **tidak ada mode gelap**; tampilan sama walau iPhone dalam mode gelap. Pemilik tidak mau strip coklat di belakang
+  status bar. `black-translucent` sengaja tidak dipakai (tulisan jam selalu putih, tak terbaca di atas krem); iOS membaca
+  meta ini saat pemasangan, jadi pemasangan lama tetap memakainya sampai dipasang ulang. Mendukung safe-area
   (`env(safe-area-inset-*)`), `max-height: 640px`, dan `prefers-reduced-motion`.
+- **Ruang kosong di bawah (iOS standalone)**: viewport awal kurang setinggi status bar (bug WebKit 301108). Diatasi dengan
+  `min(100lvh, calc(100dvh + var(--safe-t)))` pada `html` dan `.app` di `@media (display-mode: standalone)`; jangan dihapus.
 - Elemen DOM diambil sekali ke objek `el` di awal `app.js`; render dibagi `renderText()` dan `renderCount()`.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v8'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v9'`); cache lama dihapus saat activate.
 - Instalasi mengambil aset dengan `cache: 'reload'` (melewati cache HTTP GitHub Pages), dan saat `activate`
   halaman yang masih memakai versi lama dimuat ulang otomatis (`client.navigate`).
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),

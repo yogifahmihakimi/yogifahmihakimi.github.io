@@ -21,7 +21,6 @@
   --gold: #b07f2c;
   --track: #e2dacb;
   --border: #d8cfbd;
-  --statusbar: #5c4630;
   --danger: #a3341f;
   --shadow: 0 10px 30px rgba(28, 43, 38, .12);
 
@@ -50,14 +49,6 @@ html, body {
   overscroll-behavior: none;
 }
 body { overflow: hidden; }
-/* Status bar iOS (black-translucent) selalu bertulisan putih: beri latar coklat agar jam dan baterai terbaca. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: var(--safe-t);
-  background: var(--statusbar);
-}
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { display: block; }
@@ -71,12 +62,20 @@ svg { display: block; }
   height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;
-  padding: calc(var(--safe-t) + var(--s2)) calc(var(--safe-r) + var(--s4)) calc(var(--safe-b) + var(--s3)) calc(var(--safe-l) + var(--s4));
+  padding: calc(var(--safe-t) + var(--s2)) calc(var(--safe-r) + var(--s4)) max(var(--s3), calc(var(--safe-b) - 6px)) calc(var(--safe-l) + var(--s4));
   max-width: 560px;
   margin: 0 auto;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* iOS terpasang di Layar Utama: viewport awal bisa lebih pendek setinggi status bar (bug WebKit 301108),
+   sehingga ada ruang kosong di bawah. Halaman setinggi layar membuat iOS memakai layar penuh.
+   min() mencegah halaman lebih tinggi dari layar bila status bar tidak transparan (safe-t = 0). */
+@media (display-mode: standalone) {
+  html { min-height: min(100lvh, calc(100dvh + var(--safe-t))); }
+  .app { height: min(100lvh, calc(100dvh + var(--safe-t))); }
 }
 
 .topbar {
