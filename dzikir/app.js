@@ -261,8 +261,29 @@
     render(true);
   }
 
+  // Safari iOS mengalihkan ketukan yang sedikit meleset ke elemen terdekat yang bisa diklik, dan koordinat
+  // click-nya ikut digeser. Karena itu posisi jari yang asli dicatat dari pointerdown, lalu click pada
+  // lingkaran dibatalkan bila jarinya di luar. Click tanpa sentuhan (keyboard, VoiceOver) tetap dihitung.
+  const RING_EDGE = 124 / 130; // tepi luar cincin yang terlihat (r 118 + setengah garis 6) pada viewBox 260
+  function insideRing(x, y) {
+    const r = el.tap.getBoundingClientRect();
+    return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= (r.width / 2) * RING_EDGE;
+  }
+  const lastTouch = { inside: true, time: -Infinity };
+  document.addEventListener('pointerdown', e => {
+    lastTouch.inside = insideRing(e.clientX, e.clientY);
+    lastTouch.time = performance.now();
+  }, true);
+  document.addEventListener('pointerup', () => { lastTouch.time = performance.now(); }, true);
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('#tap, #tapHaptic')) return;
+    if (lastTouch.inside || performance.now() - lastTouch.time > 1000) return;
+    e.preventDefault(); // switch tidak berubah, jadi juga tidak bergetar
+    e.stopPropagation();
+  }, true);
+
   el.tap.addEventListener('click', () => increment(false));
-  const press = on => () => el.tap.classList.toggle('pressed', on);
+  const press = on => () => el.tap.classList.toggle('pressed', on && lastTouch.inside);
   for (const target of [el.tap, el.tapHaptic]) {
     target.addEventListener('pointerdown', press(true));
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, press(false));
