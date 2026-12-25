@@ -29,6 +29,8 @@ Tasbih digital berbentuk PWA, dirancang terutama untuk iPhone (dipasang lewat Sa
 Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Fitur
+- **Susunan layar utama** (atas ke bawah): bar judul, lingkaran penghitung, teks dzikir dengan ‹ ›,
+  tombol Kurangi 1 / Ulang ke 0, lalu banner instal iOS (bila tampil).
 - **Penghitung**: ketuk area lingkaran besar (`#tap`) untuk +1. Cincin SVG progres (`#ringBar`)
   terisi per putaran target; setelah target tercapai hitungan tetap lanjut dan ditampilkan
   "✓ Tercapai N×". Tombol **Kurangi 1** dan **Ulang ke 0** (pakai `confirm`).
@@ -86,7 +88,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v2'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v3'`); cache lama dihapus saat activate.
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
   dan jika menambah file aset baru, daftarkan juga di array `ASSETS`.
 
