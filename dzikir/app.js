@@ -161,7 +161,7 @@
   // (Safari 17.4+): mengubah switch memicu Taptic Engine. Sejak iOS 26.5, klik lewat JavaScript
   // (label.click()) tidak lagi bergetar; getar hanya muncul bila jari benar-benar mengetuk switch
   // atau <label> miliknya. Karena itu di iOS lingkaran ditutup lapisan <label for="hapticSwitch">
-  // transparen (#tapHaptic), dan ketukan pada label itulah yang menambah hitungan.
+  // transparen (#tapHaptic), sehingga ketukan jari pada lingkaran langsung mengubah switch.
   const hapticSwitch = $('hapticSwitch');
   const useSwitchHaptic = isIOS && !canVibrate;
 
@@ -283,9 +283,9 @@
   // click-nya ikut digeser. Karena itu posisi jari yang asli dicatat dari pointerdown, lalu click pada
   // lingkaran dibatalkan bila jarinya di luar. Click tanpa sentuhan (keyboard, VoiceOver) tetap dihitung.
   const RING_EDGE = 124 / 130; // tepi luar cincin yang terlihat (r 118 + setengah garis 6) pada viewBox 260
-  function insideRing(x, y) {
+  function insideRing(x, y, slack = 0) {
     const r = el.tap.getBoundingClientRect();
-    return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= (r.width / 2) * RING_EDGE;
+    return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= (r.width / 2) * RING_EDGE + slack;
   }
   const lastTouch = { inside: true, time: -Infinity };
   document.addEventListener('pointerdown', e => {
@@ -300,15 +300,45 @@
     e.stopPropagation();
   }, true);
 
-  el.tap.addEventListener('click', () => increment(false));
+  // Sentuhan jari dihitung saat jari diangkat (touchend), bukan dari click: browser tidak mengirim click
+  // bila jari sedikit bergeser. Click yang menyusul sentuhan hanya dipakai untuk getar iOS (switch).
+  // Click tanpa sentuhan (mouse, keyboard, VoiceOver) tetap menambah hitungan.
+  const SLIDE_SLACK = 40; // px di luar cincin tempat jari masih boleh diangkat
+  const fingers = new Set(); // identifier jari yang mulai menyentuh di dalam cincin
+  let lastTouchEnd = -Infinity;
+  let lastTapClick = -Infinity;
+
+  function onTapClick(fromTap) {
+    lastTapClick = performance.now();
+    if (lastTapClick - lastTouchEnd > 1000) increment(fromTap);
+  }
+
+  function onTouchEnd(e) {
+    const now = performance.now();
+    lastTouchEnd = now;
+    const onLabel = e.currentTarget === el.tapHaptic;
+    for (const t of e.changedTouches) {
+      if (!fingers.delete(t.identifier) || !insideRing(t.clientX, t.clientY, SLIDE_SLACK)) continue;
+      increment(onLabel);
+      // Jari bergeser: click pada label tidak datang, jadi getarkan lewat JS (hanya terasa di iOS < 26.5).
+      if (onLabel) setTimeout(() => { if (lastTapClick < now) haptic(false); }, 80);
+    }
+  }
+
+  el.tap.addEventListener('click', () => onTapClick(false));
   const press = on => () => el.tap.classList.toggle('pressed', on && lastTouch.inside);
   for (const target of [el.tap, el.tapHaptic]) {
     target.addEventListener('pointerdown', press(true));
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, press(false));
     target.addEventListener('contextmenu', e => e.preventDefault());
+    target.addEventListener('touchstart', e => {
+      for (const t of e.changedTouches) if (insideRing(t.clientX, t.clientY)) fingers.add(t.identifier);
+    }, { passive: true });
+    target.addEventListener('touchend', onTouchEnd);
+    target.addEventListener('touchcancel', e => { for (const t of e.changedTouches) fingers.delete(t.identifier); });
   }
-  // Ketukan pada label: browser ikut mengubah switch (=> getar). Hitungan ditambah di sini.
-  el.tapHaptic.addEventListener('click', () => increment(true));
+  // Ketukan pada label: browser ikut mengubah switch (=> getar).
+  el.tapHaptic.addEventListener('click', () => onTapClick(true));
   // Jangan biarkan switch tersembunyi memegang fokus (Spasi akan mengubah switch, bukan menghitung).
   hapticSwitch.addEventListener('change', () => hapticSwitch.blur());
 
