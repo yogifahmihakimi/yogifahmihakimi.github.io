@@ -161,7 +161,7 @@ svg { display: block; }
   z-index: 1;
   border-radius: 50%;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none; /* jari yang bergeser tidak dianggap menggulir */
   -webkit-tap-highlight-color: transparent;
 }
 /* Switch asli harus terpasang dan tidak terpotong (bukan display:none) agar Taptic Engine bergetar. */
@@ -182,7 +182,7 @@ svg { display: block; }
   border: 0;
   border-radius: 50%;
   background: transparent;
-  touch-action: manipulation;
+  touch-action: none; /* jari yang bergeser tidak dianggap menggulir */
 }
 .ring-wrap {
   position: relative;

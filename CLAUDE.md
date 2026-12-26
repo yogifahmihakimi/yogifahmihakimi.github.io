@@ -76,13 +76,17 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 - **Getar di iOS**: Safari tidak punya `navigator.vibrate`; getar didapat dari `<input type="checkbox" switch id="hapticSwitch">`.
   Sejak **iOS 26.5**, klik lewat JS (`label.click()`) tidak lagi bergetar; hanya ketukan jari langsung
   pada switch atau `<label for>`-nya. Karena itu di iOS lingkaran ditutup `<label id="tapHaptic">`
-  transparen (di dalam `.tap-circle`), dan **hitungan ditambah dari klik label itu** (`increment(true)`).
+  transparen (di dalam `.tap-circle`), dan klik label itu memicu getar.
   Lapisan hanya tampil bila iOS dan Getar menyala (`syncHapticLayer()`); switch harus terpasang,
   tidak `display:none` (CSS `.haptic-switch`). Denyut ekstra saat target tercapai (`hapticPulse.click()`)
   hanya terasa di iOS < 26.5. Di Android pakai `navigator.vibrate`. Jangan ganti kembali ke `label.click()`.
 - **Ketukan meleset di iOS**: Safari mengalihkan ketukan di dekat lingkaran ke tombol/label (angka naik tanpa getar).
   Dicegah di `app.js`: posisi jari dari `pointerdown` dicek `insideRing()`, dan click dibatalkan bila di luar cincin.
   Jangan mengandalkan koordinat `click`, karena Safari menggesernya.
+- **Jari bergeser saat mengetuk**: browser tidak mengirim `click` bila jari sedikit bergeser, jadi sentuhan dihitung di
+  `touchend` (mulai di dalam cincin, diangkat paling jauh `SLIDE_SLACK` px di luarnya). `click` dalam 1 detik setelah
+  sentuhan tidak dihitung lagi (`onTapClick`); hanya mouse/keyboard/VoiceOver yang menghitung lewat `click`.
+  `touch-action: none` pada lingkaran mencegah `touchcancel`. Di iOS 26.5+ ketukan bergeser dihitung tapi mungkin tanpa getar.
 - **Suara**: Web Audio (oscillator sine), `navigator.audioSession.type = 'ambient'` agar ikut sakelar senyap iPhone.
 - **Wake Lock**: diminta ulang saat `visibilitychange`.
 - **Dialog**: elemen `<dialog class="sheet">` + `showModal()`, tombol `[data-close]` menutup, ketuk backdrop menutup.
@@ -98,7 +102,7 @@ Bagikan → Tambah ke Layar Utama) dan berjalan offline.
 
 ### Service worker (`sw.js`) — WAJIB diingat
 - Strategi: cache-first + perbarui cache di latar (stale-while-revalidate), fallback `index.html` untuk navigasi.
-- Cache bernama `VERSION` (saat ini `'dzikir-v9'`); cache lama dihapus saat activate.
+- Cache bernama `VERSION` (saat ini `'dzikir-v10'`); cache lama dihapus saat activate.
 - Instalasi mengambil aset dengan `cache: 'reload'` (melewati cache HTTP GitHub Pages), dan saat `activate`
   halaman yang masih memakai versi lama dimuat ulang otomatis (`client.navigate`).
 - **Setiap kali file di `dzikir/` diubah, naikkan `VERSION` di `dzikir/sw.js`** (mis. `dzikir-v2`),
